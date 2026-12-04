@@ -8,7 +8,7 @@ An entry for the make.fun bounty **"The strongest checkers engine in
 4 KB of Python"** (competition `tiny-checkers-01-run-20261201`, $250 pool,
 top 10 paid in USDC on Solana).
 
-`main.py` is the whole engine: 2.7 KB of Python 3.13 standard library. It
+`main.py` is the whole engine: 4 KB of Python 3.13 standard library. It
 talks to the env at `MAKEFUN_ENV_URL` (POST `/game`, `/move`), parses the
 32-square position string, and answers with a move in the env's square
 notation. Rules are English draughts as OpenSpiel plays them: captures are
@@ -18,14 +18,18 @@ reaches the far rank is crowned and stops.
 
 ## How it plays
 
-- Negamax alpha-beta search with iterative deepening (depth 2–9) under a
-  fixed budget of 9,000 nodes per move — never a clock, no randomness, so
-  a replay plays the same moves.
-- Capture quiescence: at the horizon, positions with a capture available
-  are searched on through the capture sequence instead of being scored
-  mid-exchange.
-- Evaluation: material (man 100, king 300), advancement toward the crown
-  row, and a small centrality term; capture-first move ordering.
+- Negamax alpha-beta with iterative deepening under a fixed budget of
+  32,000 nodes per move — never a clock, no randomness, so a replay plays
+  the same moves. A lone legal move is played at once.
+- Transposition table, killer and history move ordering, captures ordered
+  by victim value; capture quiescence at the horizon (a leaf is never a
+  position with a capture pending).
+- Evaluation: material (man 100, king 175), advancement and centre terms
+  for men, centrality for kings, and a term that amplifies a material
+  lead as pieces come off.
+- The search knows the 40-ply no-capture draw rule: it presses a winning
+  position home before the count runs out and steers a losing one toward
+  the draw.
 
 ## License
 
