@@ -19,17 +19,20 @@ reaches the far rank is crowned and stops.
 ## How it plays
 
 - Negamax alpha-beta with iterative deepening under a fixed budget of
-  32,000 nodes per move — never a clock, no randomness, so a replay plays
+  20,000 nodes per move — never a clock, no randomness, so a replay plays
   the same moves. A lone legal move is played at once.
 - Transposition table, killer and history move ordering, captures ordered
   by victim value; capture quiescence at the horizon (a leaf is never a
   position with a capture pending).
-- Evaluation: material (man 100, king 175), advancement and centre terms
+- Evaluation: material (man 100, king 130), advancement and centre terms
   for men, centrality for kings, and a term that amplifies a material
   lead as pieces come off.
 - The search knows the 40-ply no-capture draw rule: it presses a winning
   position home before the count runs out and steers a losing one toward
   the draw.
+- Tables start fresh for every game: the driver watches the env's game
+  id and clears the transposition table and history when a new game
+  begins, so no state leaks between games.
 
 ## License
 
